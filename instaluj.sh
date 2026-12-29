@@ -78,7 +78,7 @@ pobierz() {
 pobierz "$SILNIK" DINPUT8.dll "$SILNIK_SHA"
 pobierz "$TEKSTY" ed_loc_ru.bin "$TEKSTY_SHA"
 cp "$TU/poprawki/ed_loc_patch.json" "$TMP/ed_loc_patch.json"
-printf '{}\n' > "$TMP/ed_raw_patch.json"
+cp "$TU/poprawki/ed_raw_patch.json" "$TMP/ed_raw_patch.json"
 # ui_lang_en=0 włącza polskie teksty, gdy gra jest ustawiona na angielski.
 printf '%s\n' config_version=1 enable_loc=1 enable_raw=1 auto_ru_only=1 ui_fov_fix=0 \
   ui_lang_en=0 custom_fonts=0 disable_font_fix=0 en_key_hints=1 overlay_lang=2 debug_dump=0 > "$TMP/ed_loc_config.ini"

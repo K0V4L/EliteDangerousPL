@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Buduje poprawki/ed_loc_patch.json z poprawki/poprawki.json.
+"""Buduje pliki dla gry z poprawek ręcznych.
+
+poprawki.json + statki.json -> ed_loc_patch.json (podmiana według klucza)
+statki.json -> ed_raw_patch.json (podmiana według angielskiej treści, gdy tekst
+nie przychodzi ze słownika gry, np. opisy w sklepie)
 
 Użycie: python3 narzedzia/zbuduj_poprawki.py SCIEZKA/strings.json
 strings.json pochodzi z paczki Kaofan1/Elite-Dangerous-Spolszczenie.
@@ -12,6 +16,7 @@ from pathlib import Path
 KATALOG = Path(__file__).resolve().parent.parent / "poprawki"
 ZNACZNIKI = re.compile(r"\$[^;\s]+;|<[^>]+>|%[sd]")
 MYSLNIK = re.compile(r"(?<=\w)- (?=\w)")
+LIMIT_RAW = 512  # biblioteka pomija angielskie teksty o tej długości i dłuższe
 MAKS_DLUGOSC = 80  # automatycznie poprawiamy tylko krótkie teksty
 
 
@@ -31,6 +36,12 @@ def main():
     baza = {x["key"].lower(): x for x in teksty}
     reczne = json.loads((KATALOG / "poprawki.json").read_text(encoding="utf-8"),
                         object_pairs_hook=bez_powtorzen)
+
+    statki = json.loads((KATALOG / "statki.json").read_text(encoding="utf-8"),
+                        object_pairs_hook=bez_powtorzen)
+    if set(statki) & set(reczne):
+        sys.exit("Ten sam klucz jest w poprawki.json i statki.json")
+    reczne.update(statki)
 
     # Ten sam angielski tekst z tym samym złym tłumaczeniem dostaje tę samą poprawkę.
     wedlug_tekstu = {}
@@ -55,6 +66,11 @@ def main():
 
     (KATALOG / "ed_loc_patch.json").write_text(
         json.dumps(wynik, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    raw = {baza[k]["english"]: v for k, v in statki.items()
+           if len(baza[k]["english"].encode("utf-8")) < LIMIT_RAW}
+    (KATALOG / "ed_raw_patch.json").write_text(
+        json.dumps(raw, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"Podmiana według treści: {len(raw)} z {len(statki)} opisów statków")
     print(f"Poprawki ręczne: {len(reczne)}, razem z powtórzeniami i myślnikami: {len(wynik)}")
 
 
