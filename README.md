@@ -23,6 +23,7 @@ W grze zostaw język angielski. Jeśli gra nie startuje albo jest po angielsku, 
 - `poprawki/poprawki.json`: ręczne poprawki (klucz tekstu i polska treść).
 - `poprawki/wedlug_tekstu.json`: ręczne poprawki dla wszystkich miejsc z danym angielskim tekstem.
 - `poprawki/statki.json`: opisy statków przetłumaczone od nowa.
+- `poprawki/surowe.json`: teksty spoza słownika gry (np. z serwera sklepu), podmieniane tylko przy identycznej angielskiej treści.
 - `poprawki/ed_raw_patch.json`: gotowy plik dla gry, podmienia opisy statków według angielskiej treści.
 - `poprawki/ed_loc_patch.json`: gotowy plik dla gry, budowany ze wszystkich plików z poprawkami. Instalator kopiuje go do folderu gry.
 

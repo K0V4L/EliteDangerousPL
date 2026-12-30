@@ -3,8 +3,8 @@
 
 poprawki.json, statki.json (według klucza) i wedlug_tekstu.json (według angielskiego
 tekstu) -> ed_loc_patch.json
-statki.json -> ed_raw_patch.json (podmiana według angielskiej treści, gdy tekst
-nie przychodzi ze słownika gry, np. opisy w sklepie)
+statki.json, surowe.json i podpowiedzi z ekranu ładowania -> ed_raw_patch.json
+(podmiana według angielskiej treści, gdy tekst omija słownik gry, np. opisy w sklepie)
 
 Użycie: python3 narzedzia/zbuduj_poprawki.py SCIEZKA/strings.json
 strings.json pochodzi z paczki Kaofan1/Elite-Dangerous-Spolszczenie.
@@ -142,9 +142,24 @@ def main():
         json.dumps(wynik, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     raw = {baza[k]["english"]: v for k, v in statki.items()
            if len(baza[k]["english"].encode("utf-8")) < LIMIT_RAW}
+    ze_statkow = len(raw)
+    # Gra wczytuje część podpowiedzi, zanim zacznie działać podmiana według klucza.
+    for klucz, x in baza.items():
+        tekst = x["english"]
+        if (klucz.startswith("loadingscreentip") and not ZNACZNIKI.search(tekst)
+                and len(tekst.encode("utf-8")) < LIMIT_RAW):
+            polski = wynik.get(klucz, x["polish"])
+            if polski != tekst:
+                raw[tekst] = polski
+    surowe = json.loads((KATALOG / "surowe.json").read_text(encoding="utf-8"),
+                        object_pairs_hook=bez_powtorzen)
+    for angielski in surowe:
+        if len(angielski.encode("utf-8")) >= LIMIT_RAW:
+            sys.exit(f"Za długi tekst w surowe.json: {angielski[:60]!r}")
+    raw.update(surowe)
     (KATALOG / "ed_raw_patch.json").write_text(
         json.dumps(raw, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"Podmiana według treści: {len(raw)} z {len(statki)} opisów statków")
+    print(f"Podmiana według treści: {len(raw)}, w tym {ze_statkow} z {len(statki)} opisów statków")
     print(f"Odwołania do innych tekstów: {odwolania}")
     print(f"Poprawki ręczne: {len(reczne)}, razem z powtórzeniami i myślnikami: {len(wynik)}")
 
