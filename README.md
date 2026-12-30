@@ -36,6 +36,7 @@ Zapis zostaje na dysku. Może zawierać też inne teksty z ekranu, np. czat.
 - `poprawki/szablony.json`: opisy ze sklepu, które różnią się tylko nazwą statku, broni lub liczbą.
 - `poprawki/ed_raw_patch.json`: gotowy plik dla gry, podmienia opisy statków według angielskiej treści.
 - `poprawki/ed_loc_patch.json`: gotowy plik dla gry, budowany ze wszystkich plików z poprawkami. Instalator kopiuje go do folderu gry.
+- `narzedzia/spakuj.sh`: pakuje całe spolszczenie do jednego pliku ZIP.
 - `biblioteka/`: nasza zmiana w ED RU FIX (`dinput8.patch`, `ed_pl_html.h`), skrypt budujący `zbuduj.sh`, test i gotowy plik. Licencja GPL-3.0.
 
 ## Jak dodać poprawkę

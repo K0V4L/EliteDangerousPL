@@ -89,7 +89,13 @@ case "$RODZAJ" in
   oryginalny) pobierz "$SILNIK_URL" DINPUT8.dll "$SILNIK_SHA" ;;
   *) blad "SILNIK musi być: nasz albo oryginalny" ;;
 esac
-pobierz "$TEKSTY" ed_loc_ru.bin "$TEKSTY_SHA"
+if [ -f "$TU/slownik/ed_loc_ru.bin" ]; then
+  # Paczka ZIP ma słownik w środku, więc nic nie trzeba pobierać.
+  cp "$TU/slownik/ed_loc_ru.bin" "$TMP/ed_loc_ru.bin"
+  [ "$(shasum -a 256 "$TMP/ed_loc_ru.bin" | cut -d' ' -f1)" = "$TEKSTY_SHA" ] || blad "Zła suma kontrolna slownik/ed_loc_ru.bin. Nic nie zmieniono."
+else
+  pobierz "$TEKSTY" ed_loc_ru.bin "$TEKSTY_SHA"
+fi
 cp "$TU/poprawki/ed_loc_patch.json" "$TMP/ed_loc_patch.json"
 cp "$TU/poprawki/ed_raw_patch.json" "$TMP/ed_raw_patch.json"
 # ui_lang_en=0 włącza polskie teksty, gdy gra jest ustawiona na angielski.
