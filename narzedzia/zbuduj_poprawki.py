@@ -157,6 +157,13 @@ def main():
         if len(angielski.encode("utf-8")) >= LIMIT_RAW:
             sys.exit(f"Za długi tekst w surowe.json: {angielski[:60]!r}")
     raw.update(surowe)
+    szablony = json.loads((KATALOG / "szablony.json").read_text(encoding="utf-8"),
+                          object_pairs_hook=bez_powtorzen)
+    for angielski, polski in szablony["szablony"].items():
+        nazwa = re.search(r"\{(\w+)\}", angielski)[1]
+        for wartosc in szablony["wartosci"][nazwa]:
+            klucz = angielski.replace("{%s}" % nazwa, wartosc)
+            raw.setdefault(klucz, polski.replace("{%s}" % nazwa, wartosc))
     (KATALOG / "ed_raw_patch.json").write_text(
         json.dumps(raw, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Podmiana według treści: {len(raw)}, w tym {ze_statkow} z {len(statki)} opisów statków")

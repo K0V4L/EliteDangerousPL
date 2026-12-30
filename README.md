@@ -33,6 +33,7 @@ Zapis zostaje na dysku. Może zawierać też inne teksty z ekranu, np. czat.
 - `poprawki/wedlug_tekstu.json`: ręczne poprawki dla wszystkich miejsc z danym angielskim tekstem.
 - `poprawki/statki.json`: opisy statków przetłumaczone od nowa.
 - `poprawki/surowe.json`: teksty spoza słownika gry (np. z serwera sklepu), podmieniane tylko przy identycznej angielskiej treści. W długich opisach fragmenty krótsze niż 20 znaków wymagają przedrostka `html:`.
+- `poprawki/szablony.json`: opisy ze sklepu, które różnią się tylko nazwą statku, broni lub liczbą.
 - `poprawki/ed_raw_patch.json`: gotowy plik dla gry, podmienia opisy statków według angielskiej treści.
 - `poprawki/ed_loc_patch.json`: gotowy plik dla gry, budowany ze wszystkich plików z poprawkami. Instalator kopiuje go do folderu gry.
 - `biblioteka/`: nasza zmiana w ED RU FIX (`dinput8.patch`, `ed_pl_html.h`), skrypt budujący `zbuduj.sh`, test i gotowy plik. Licencja GPL-3.0.
