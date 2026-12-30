@@ -39,11 +39,19 @@ SLOWA = [
     (r"\bcommander\b", r"leader|captain|commanding|warlord|chief", odmiana(
         "dowódca dowódcę dowódcą dowódco",
         "komandor komandora komandorem komandorze")),
+    (r"\bcommander\b", r"commandant", odmiana(
+        "komendant komendanta komendantowi komendantem komendancie",
+        "komandor komandora komandorowi komandorem komandorze")),
     (r"(white|brown|red|class \w) dwarf|dwarf star", None, odmiana(
         "krasnoludek krasnoludka krasnoludkiem krasnoludki krasnoludków krasnoludkami krasnolud krasnoludy krasnoludów",
         "karzeł karła karłem karły karłów karłami karzeł karły karłów")),
 ]
 NAPED = re.compile(r"\b(napęd\w*) (?:zmiany|przesuwu|przesunięcia|przesuwania) (?:ramy|ramki|ram|ramek)\b", re.I)
+
+
+# Tekst złożony z samych nazw innych tekstów, np. „Mission_Assassinate\\nMission_Payment”.
+# Gra podstawia za nie treść, więc nie wolno ich tłumaczyć ani rozdzielać spacjami.
+ODWOLANIA = re.compile(r"(?:[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\s*)+")
 
 
 def popraw_slowa(angielski, polski):
@@ -109,12 +117,18 @@ def main():
         wedlug_tekstu[(x["english"], x["polish"])] = nowy
 
     wynik = {}
+    odwolania = 0
     for klucz, x in baza.items():
         nowy = reczne.get(klucz) or wedlug_tekstu.get((x["english"], x["polish"]))
         if nowy is None:
             nowy = ogolne.get(x["english"])
+        if nowy is None and ODWOLANIA.fullmatch(x["english"]):
+            nowy = x["english"]
+            odwolania += 1
         if nowy is None:
             nowy = popraw_slowa(x["english"], x["polish"])
+            if " _ " not in x["english"]:
+                nowy = re.sub(r"(?<=\w) _ (?=\w)", "_", nowy)
             if len(nowy) <= MAKS_DLUGOSC and not MYSLNIK.search(x["english"]):
                 # „Fer- de- Lance” -> „Fer-de-Lance”
                 kandydat = MYSLNIK.sub("-", nowy)
@@ -131,6 +145,7 @@ def main():
     (KATALOG / "ed_raw_patch.json").write_text(
         json.dumps(raw, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Podmiana według treści: {len(raw)} z {len(statki)} opisów statków")
+    print(f"Odwołania do innych tekstów: {odwolania}")
     print(f"Poprawki ręczne: {len(reczne)}, razem z powtórzeniami i myślnikami: {len(wynik)}")
 
 

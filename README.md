@@ -34,4 +34,4 @@ Dopisz ją do `poprawki/poprawki.json` (jeden klucz) albo `poprawki/wedlug_tekst
 python3 narzedzia/zbuduj_poprawki.py /ścieżka/do/strings.json
 ```
 
-`strings.json` jest w folderze `packs/Spolszczenie-PL` projektu Kaofan1. Skrypt stosuje poprawkę do wszystkich miejsc z tym samym tekstem, poprawia kilka stałych błędów tłumacza maszynowego (np. „garnitur” zamiast „skafander”), usuwa zbędne spacje po myślnikach w krótkich tekstach i pilnuje znaczników takich jak `$#value;`.
+`strings.json` jest w folderze `packs/Spolszczenie-PL` projektu Kaofan1. Skrypt stosuje poprawkę do wszystkich miejsc z tym samym tekstem, poprawia kilka stałych błędów tłumacza maszynowego (np. „garnitur” zamiast „skafander”), usuwa zbędne spacje po myślnikach w krótkich tekstach przywraca nazwy odwołań do innych tekstów (np. `Mission_Payment`), które tłumacz maszynowy zepsuł, i pilnuje znaczników takich jak `$#value;`.
