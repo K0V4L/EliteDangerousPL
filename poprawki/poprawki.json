@@ -172,5 +172,13 @@
   "galaxy_map_info_services_exploration": "Eksploracja",
   "galaxy_map_copysystemname": "Skopiuj nazwę celu",
   "voxgen_fs_06_greetingsgeneric_bumps_security_003": "Rusz się.",
-  "voxgen_ms_06_vendorconflictzone_cancel_002": "Zrozumiałem. Skreśliłem cię z listy przydziałów."
+  "voxgen_ms_06_vendorconflictzone_cancel_002": "Zrozumiałem. Skreśliłem cię z listy przydziałów.",
+  "squadronscreate_power": "Mocarstwo",
+  "squadrons_stats_allegiance_power": "Mocarstwo",
+  "chat_power": "Mocarstwo",
+  "squadronsupdate_power": "Mocarstwo",
+  "galaxymap_crimefilter_controllingpower": "Mocarstwo",
+  "squadronstats_label_power": "Mocarstwo",
+  "ext_panel_target_power": "Mocarstwo",
+  "info_prejump_power": "Mocarstwo"
 }

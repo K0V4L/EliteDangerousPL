@@ -21,16 +21,17 @@ W grze zostaw język angielski. Jeśli gra nie startuje albo jest po angielsku, 
 ## Pliki
 
 - `poprawki/poprawki.json`: ręczne poprawki (klucz tekstu i polska treść).
+- `poprawki/wedlug_tekstu.json`: ręczne poprawki dla wszystkich miejsc z danym angielskim tekstem.
 - `poprawki/statki.json`: opisy statków przetłumaczone od nowa.
 - `poprawki/ed_raw_patch.json`: gotowy plik dla gry, podmienia opisy statków według angielskiej treści.
-- `poprawki/ed_loc_patch.json`: gotowy plik dla gry, budowany z obu plików z poprawkami. Instalator kopiuje go do folderu gry.
+- `poprawki/ed_loc_patch.json`: gotowy plik dla gry, budowany ze wszystkich plików z poprawkami. Instalator kopiuje go do folderu gry.
 
 ## Jak dodać poprawkę
 
-Dopisz ją do `poprawki/poprawki.json` i zbuduj plik dla gry:
+Dopisz ją do `poprawki/poprawki.json` (jeden klucz) albo `poprawki/wedlug_tekstu.json` (wszystkie miejsca z tym tekstem) i zbuduj plik dla gry:
 
 ```bash
 python3 narzedzia/zbuduj_poprawki.py /ścieżka/do/strings.json
 ```
 
-`strings.json` jest w folderze `packs/Spolszczenie-PL` projektu Kaofan1. Skrypt stosuje poprawkę do wszystkich miejsc z tym samym tekstem, usuwa zbędne spacje po myślnikach w krótkich tekstach i pilnuje znaczników takich jak `$#value;`.
+`strings.json` jest w folderze `packs/Spolszczenie-PL` projektu Kaofan1. Skrypt stosuje poprawkę do wszystkich miejsc z tym samym tekstem, poprawia kilka stałych błędów tłumacza maszynowego (np. „garnitur” zamiast „skafander”), usuwa zbędne spacje po myślnikach w krótkich tekstach i pilnuje znaczników takich jak `$#value;`.

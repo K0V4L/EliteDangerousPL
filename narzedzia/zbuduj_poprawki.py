@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Buduje pliki dla gry z poprawek ręcznych.
 
-poprawki.json + statki.json -> ed_loc_patch.json (podmiana według klucza)
+poprawki.json, statki.json (według klucza) i wedlug_tekstu.json (według angielskiego
+tekstu) -> ed_loc_patch.json
 statki.json -> ed_raw_patch.json (podmiana według angielskiej treści, gdy tekst
 nie przychodzi ze słownika gry, np. opisy w sklepie)
 
@@ -18,6 +19,51 @@ ZNACZNIKI = re.compile(r"\$[^;\s]+;|<[^>]+>|%[sd]")
 MYSLNIK = re.compile(r"(?<=\w)- (?=\w)")
 LIMIT_RAW = 512  # biblioteka pomija angielskie teksty o tej długości i dłuższe
 MAKS_DLUGOSC = 80  # automatycznie poprawiamy tylko krótkie teksty
+
+
+def odmiana(zle, dobre):
+    """Łączy odpowiadające sobie formy odmiany dwóch rzeczowników."""
+    return dict(zip(zle.split(), dobre.split()))
+
+
+# Błędne słowa tłumacza maszynowego. Zamiana działa tylko wtedy, gdy angielski tekst
+# zawiera pierwsze wyrażenie i nie zawiera drugiego. Rodzaj gramatyczny musi się zgadzać.
+SLOWA = [
+    (r"\bsuits?\b", r"tuxedo|business", odmiana(
+        "garnitur garnituru garniturowi garniturem garniturze garnitury garniturów garniturom garniturami garniturach",
+        "skafander skafandra skafandrowi skafandrem skafandrze skafandry skafandrów skafandrom skafandrami skafandrach")),
+    (r"heat ?sink", None, odmiana(
+        "zlewozmywak zlewozmywaka zlewozmywakiem zlewozmywaki zlewozmywaków grzejnik grzejnika grzejnikiem grzejniki grzejników",
+        "radiator radiatora radiatorem radiatory radiatorów radiator radiatora radiatorem radiatory radiatorów")),
+    # „dowódcy” pomijamy: ta forma ma kilka znaczeń.
+    (r"\bcommander\b", r"leader|captain|commanding|warlord|chief", odmiana(
+        "dowódca dowódcę dowódcą dowódco",
+        "komandor komandora komandorem komandorze")),
+    (r"(white|brown|red|class \w) dwarf|dwarf star", None, odmiana(
+        "krasnoludek krasnoludka krasnoludkiem krasnoludki krasnoludków krasnoludkami krasnolud krasnoludy krasnoludów",
+        "karzeł karła karłem karły karłów karłami karzeł karły karłów")),
+]
+NAPED = re.compile(r"\b(napęd\w*) (?:zmiany|przesuwu|przesunięcia|przesuwania) (?:ramy|ramki|ram|ramek)\b", re.I)
+
+
+def popraw_slowa(angielski, polski):
+    for jest, brak, formy in SLOWA:
+        if not re.search(jest, angielski, re.I) or (brak and re.search(brak, angielski, re.I)):
+            continue
+
+        def zamien(m):
+            nowe = formy[m[0].lower()]
+            if m[0].isupper():
+                return nowe.upper()
+            return nowe.capitalize() if m[0][0].isupper() else nowe
+
+        polski = re.sub(r"\b(?:" + "|".join(formy) + r")\b", zamien, polski, flags=re.I)
+    # Zwrot do gracza: „Komandor! Spóźniłeś się” -> „Komandorze! Spóźniłeś się”
+    if re.match(r"commander[,!.]", angielski, re.I):
+        polski = re.sub(r"^Komandor(?=[,!.])", "Komandorze", polski)
+    if re.search(r"frame shift drive", angielski, re.I):
+        polski = NAPED.sub(r"\1 FSD", polski)
+    return polski
 
 
 def bez_powtorzen(pary):
@@ -43,6 +89,15 @@ def main():
         sys.exit("Ten sam klucz jest w poprawki.json i statki.json")
     reczne.update(statki)
 
+    ogolne = json.loads((KATALOG / "wedlug_tekstu.json").read_text(encoding="utf-8"),
+                        object_pairs_hook=bez_powtorzen)
+    angielskie = {x["english"] for x in teksty}
+    for angielski, nowy in ogolne.items():
+        if angielski not in angielskie:
+            sys.exit(f"Nie ma takiego tekstu w grze: {angielski!r}")
+        if sorted(ZNACZNIKI.findall(angielski)) != sorted(ZNACZNIKI.findall(nowy)):
+            sys.exit(f"Zgubiony znacznik w: {angielski!r}")
+
     # Ten sam angielski tekst z tym samym złym tłumaczeniem dostaje tę samą poprawkę.
     wedlug_tekstu = {}
     for klucz, nowy in reczne.items():
@@ -56,12 +111,17 @@ def main():
     wynik = {}
     for klucz, x in baza.items():
         nowy = reczne.get(klucz) or wedlug_tekstu.get((x["english"], x["polish"]))
-        if nowy is None and len(x["polish"]) <= MAKS_DLUGOSC and not MYSLNIK.search(x["english"]):
-            # „Fer- de- Lance” -> „Fer-de-Lance”
-            kandydat = MYSLNIK.sub("-", x["polish"])
-            if kandydat != x["polish"] and kandydat.count("-") <= x["english"].count("-"):
-                nowy = kandydat
-        if nowy is not None and nowy != x["polish"]:
+        if nowy is None:
+            nowy = ogolne.get(x["english"])
+        if nowy is None:
+            nowy = popraw_slowa(x["english"], x["polish"])
+            if len(nowy) <= MAKS_DLUGOSC and not MYSLNIK.search(x["english"]):
+                # „Fer- de- Lance” -> „Fer-de-Lance”
+                kandydat = MYSLNIK.sub("-", nowy)
+                if kandydat.count("-") <= x["english"].count("-"):
+                    nowy = kandydat
+        nowy = nowy.replace("\u200b", "")  # niewidoczny znak, gra pokazałaby prostokąt
+        if nowy != x["polish"]:
             wynik[klucz] = nowy
 
     (KATALOG / "ed_loc_patch.json").write_text(
