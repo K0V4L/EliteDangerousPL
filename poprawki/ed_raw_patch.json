@@ -55,7 +55,6 @@
   "Illegal Missions": "Nielegalne misje",
   "Illegal missions become available after reaching rank 3 in Combat, Explorer or Trade.": "Nielegalne misje są dostępne od rangi 3 w walce, eksploracji lub handlu.",
   "In the event of ship loss, Commanders must make an insurance payment to recover their ship. Without the necessary credits, a default Sidewinder will be provided.": "Po utracie statku trzeba opłacić ubezpieczenie, aby go odzyskać. Komandor bez wystarczających kredytów dostanie podstawowego Sidewindera.",
-  "Includes:": "Zawiera:",
   "Increasing your reputation with major and minor factions grants access to additional mission opportunities, offering larger rewards.": "Im lepsza reputacja u dużych i małych frakcji, tym więcej dostępnych misji i większe nagrody.",
   "Inventory": "Ekwipunek",
   "It is possible to scan targets through clear panels.": "Cele można skanować przez przezroczyste panele.",
@@ -151,5 +150,6 @@
   "Watch your speed in and around starports. Colliding with another ship while travelling above 100 m/s is grounds for a fine, or even a bounty if the other ship is destroyed.": "Uważaj na prędkość w portach gwiezdnych i wokół nich. Za zderzenie z innym statkiem powyżej 100 m/s grozi grzywna, a jeśli zostanie zniszczony, nawet nagroda za twoją głowę.",
   "When targeted for a scan, remain still until it is complete - unless you have a reason to resist.": "Gdy ktoś cię skanuje, nie ruszaj się do końca skanu, chyba że masz powód, by stawić opór.",
   "You can find help guides covering all major professions in the Pilot's Handbook, accessible from the Home screen or via links presented in various interface displays.": "Poradniki do wszystkich głównych zawodów są w Podręczniku pilota. Otworzysz go z ekranu głównego lub przez odnośniki w różnych miejscach interfejsu.",
-  "You can remove a cloned security profile using the item wheel.": "Sklonowany profil bezpieczeństwa możesz usunąć za pomocą koła przedmiotów."
+  "You can remove a cloned security profile using the item wheel.": "Sklonowany profil bezpieczeństwa możesz usunąć za pomocą koła przedmiotów.",
+  "html:Includes:": "Zawiera:"
 }

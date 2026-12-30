@@ -1,0 +1,67 @@
+--- a/cyrillic-hook/dinput8.cpp
++++ b/cyrillic-hook/dinput8.cpp
+@@ -15,6 +15,7 @@
+ #include "version.h"
+ #include "ed_plugin_api.h"
+ #include "ed_loc_core.h"
++#include "ed_pl_html.h"
+ #include "ed_plugin_loader.h"
+ 
+ // ============================================================================
+@@ -1978,6 +1979,28 @@
+ static DetourN      g_ParseHtmlDetour;
+ static ParseHtmlWFn g_OrigParseHtmlW = nullptr;
+ 
++// Pełne opisy HTML z angielskim tekstem (tylko przy debug_dump=1) -> ed_html_dump.log
++static void DumpMissedHtml(std::wstring_view html) {
++    static SRWLOCK lock = SRWLOCK_INIT;
++    static std::unordered_set<std::string> seen;
++    if (html.size() < 40 || html.size() > 16384) return;
++    std::string line = edpl::ToUtf8(html);
++    edpl::ReplaceAll(line, "\r", "\\r");
++    edpl::ReplaceAll(line, "\n", "\\n");
++    wchar_t path[MAX_PATH] = {};
++    if (!GetSiblingPath(L"ed_html_dump.log", path)) return;
++    AcquireSRWLockExclusive(&lock);
++    if (seen.size() < 1000 && seen.insert(line).second) {
++        FILE* f = nullptr;
++        if (_wfopen_s(&f, path, L"ab") == 0 && f) {
++            fwrite(line.data(), 1, line.size(), f);
++            fputc('\n', f);
++            fclose(f);
++        }
++    }
++    ReleaseSRWLockExclusive(&lock);
++}
++
+ static bool __fastcall Hook_ParseHtmlW(
+     void* styledText, const wchar_t* pstr, size_t length, uint64_t a4,
+     uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8, uint64_t a9) {
+@@ -2023,6 +2046,19 @@
+             }
+         }
+     }
++    // Opisy z wieloma akapitami lub punktami (np. sklep ARX): podmiana każdego fragmentu osobno
++    if (IsRawActive() && pstr && length > 0 && length <= edpl::kMaxHtml) {
++        const std::wstring_view html(pstr, length);
++        std::wstring out;
++        AcquireSRWLockShared(&g_PatchDataLock);
++        const edpl::Result r = edpl::TranslateHtml<wchar_t>(html, out, [](const std::string& key) {
++            auto it = g_RawPatches.find(std::string_view(key));
++            return it != g_RawPatches.end() ? &it->second : nullptr;
++        });
++        ReleaseSRWLockShared(&g_PatchDataLock);
++        if (r.missed && g_CfgDebugDump) DumpMissedHtml(html);
++        if (r.changed) return g_OrigParseHtmlW(styledText, out.c_str(), out.size(), a4, a5, a6, a7, a8, a9);
++    }
+     return g_OrigParseHtmlW(styledText, pstr, length, a4, a5, a6, a7, a8, a9);
+ }
+ 
+@@ -3932,6 +3968,7 @@
+     }
+ 
+     InterlockedExchange(&g_HooksInstalled, hooksOk);
++    LogMsg("[pl] Podmiana opisow HTML wlaczona");
+     LogMsg("[init] Hooks installed: %ld/%ld", hooksOk, kHooksTotal);
+ }
+ 
