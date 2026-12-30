@@ -109,6 +109,7 @@
     "html:Apply a thematic internal layout to the {statek} with this internal kit.": "Nadaj wnętrzu statku {statek} tematyczny wystrój dzięki temu zestawowi.",
     "html:Light up your enemies in style with this skin for the {bron}.": "Rozświetl wrogów ze stylem dzięki tej skórce do broni {bron}.",
     "html:{liczba} internal layouts": "Układy wnętrza: {liczba}",
-    "html:-{procent}% SALE": "-{procent}%"
+    "html:-{procent}% SALE": "-{procent}%",
+    "html:Standout in the dark and show off with the Thermal Holo-Kit for the {statek}.": "Wyróżnij się w ciemności i pochwal się zestawem holograficznym Thermal do statku {statek}."
   }
 }
